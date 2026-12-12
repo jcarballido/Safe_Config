@@ -2,16 +2,18 @@ import { useEffect, useRef, useState } from "react"
 import { useAuthStore } from "./stores/auth.store"
 import App from "./App"
 import { LoadingScreen } from "./components/LoadingScreen"
+import { useDemoStore } from "./demo/demoSession"
 
 const AppGate = () => {
   const { authStatus } = useAuthStore()
+  const demoActive = useDemoStore((state) => state.demoActive)
   const [ showSplash, setShowSplash ] = useState<boolean>(true) 
   const [ isLeaving, setIsLeaving ] = useState(false)
 
   const start = useRef(performance.now())
 
   useEffect(() => {
-    if(authStatus.status !== "loading"){
+    if(demoActive || authStatus.status !== "loading"){
       const elapsed = performance.now()
       // console.log("ELAPSED TIME: ", elapsed)
       if(elapsed - start.current < 3000){
@@ -26,13 +28,13 @@ const AppGate = () => {
         setTimeout(()=>setShowSplash(false),500)
       }
     }
-  },[authStatus.status])
+  }, [demoActive, authStatus.status])
 
 
   return (
     <>
       <App /> 
-      { authStatus.status !== "unauthenticated" && showSplash && <LoadingScreen isLeaving={isLeaving} />}
+      { !demoActive && authStatus.status !== "unauthenticated" && showSplash && <LoadingScreen isLeaving={isLeaving} />}
     </>
   )
 }

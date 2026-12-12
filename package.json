@@ -3,7 +3,9 @@
   "private": true,
   "scripts": {
     "dev": "pnpm -r --parallel dev",
+    "dev:demo": "pnpm --filter client dev:demo",
     "build": "pnpm -r build",
+    "build:demo": "pnpm --filter client build:demo",
     "seed": "pnpm --filter server seed",
     "typecheck": "pnpm -r typecheck"
   },

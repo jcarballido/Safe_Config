@@ -4,6 +4,7 @@ import { type AssetMetadata, type Configuration, type ImageAssetMetadata } from 
 import { getAssestMetadata, getImageAssetMetadata } from "../api/assets.api";
 import colorVariants from "../constants/colorVariants";
 import type { ColorDefinition, ColorOption } from "../components/types";
+import { isDemoActive } from "../demo/demoSession";
 
 type State = {
   initialized: boolean,
@@ -26,14 +27,46 @@ type Action = {
 export const useAppStore = create<State & Action>((set) => ({
   initialized: false,
   initialize:  async() => {
-    const configs = await getConfigurations()
-    const assetMetadata = await getAssestMetadata()
-    const imageAssetMetadata = await getImageAssetMetadata()
     const colorSelection = {
       body: colorVariants.body[0],
       entry: colorVariants.entry[0],
       handle: colorVariants.handle[0]
     }
+
+    if (isDemoActive()) {
+      const { demoAssetMetadata, demoConfigurations, demoImageAssetMetadata } =
+        await import("../demo/demoAssets")
+
+      const configurations: Map<Configuration["signature"][number], Configuration> = new Map()
+      for (const config of demoConfigurations) {
+        configurations.set(config.signature.join("-"), config)
+      }
+
+      const assetMetadata: Map<AssetMetadata["id"], AssetMetadata> = new Map()
+      for (const asset of demoAssetMetadata) {
+        assetMetadata.set(asset.id, asset)
+      }
+
+      const imageAssetMetadata: Map<ImageAssetMetadata["configurationId"], ImageAssetMetadata[]> = new Map()
+      for (const image of demoImageAssetMetadata) {
+        const entries = imageAssetMetadata.get(image.configurationId)
+        if (entries) entries.push(image)
+        else imageAssetMetadata.set(image.configurationId, [image])
+      }
+
+      set({
+        initialized: true,
+        configurations,
+        assetMetadata,
+        imageAssetMetadata,
+        activeColorSelection: colorSelection
+      })
+      return
+    }
+
+    const configs = await getConfigurations()
+    const assetMetadata = await getAssestMetadata()
+    const imageAssetMetadata = await getImageAssetMetadata()
     set({
       initialized: true,
       configurations: configs,

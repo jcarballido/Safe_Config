@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { sendMagicLink } from '../api/auth.api'
 import { Message } from './Message'
+import { useDemoStore } from '../demo/demoSession'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MIN_FEEDBACK_DELAY = 1000
@@ -10,6 +11,7 @@ function sleep(ms: number) {
 }
 
 export function Login() {
+  const enableDemo = useDemoStore((state) => state.enableDemo)
   const [email, setEmail] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -77,6 +79,20 @@ export function Login() {
             {submitting ? 'Sending…' : 'Send magic link'}
           </button>
         </form>
+
+        <div className="flex items-center gap-3">
+          <div className="h-px flex-1 bg-zinc-800" />
+          <span className="text-xs text-zinc-600">or</span>
+          <div className="h-px flex-1 bg-zinc-800" />
+        </div>
+
+        <button
+          type="button"
+          onClick={enableDemo}
+          className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-300 transition hover:border-zinc-500 hover:bg-zinc-900 hover:text-zinc-100"
+        >
+          Explore demo without signing in
+        </button>
 
         {validationError && <Message variant="error">{validationError}</Message>}
 

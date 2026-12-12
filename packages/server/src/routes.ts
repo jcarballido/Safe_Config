@@ -68,7 +68,7 @@ export async function registerRoutes(app: FastifyInstance) {
       await supabase.auth.signInWithOtp({
         email,
         options: {
-          emailRedirectTo: 'http://localhost:5173',
+          emailRedirectTo: 'http://localhost:5174',
         }
       })
       console.log("Supabase email request sent.")      

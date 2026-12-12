@@ -34,7 +34,7 @@ registerRoutes(fastify)
 
 fastify.get('/health', async () => ({ ok: true }))
 
-const port = Number(process.env.PORT ?? 3001)
+const port = Number(process.env.PORT ?? 3002)
 
 fastify
   .listen({ port, host: '0.0.0.0' })

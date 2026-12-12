@@ -6,6 +6,9 @@ import { useAuthStore } from './stores/auth.store'
 // import { PRODUCTS } from './viewerConfig'
 // import { getConfigurations } from './api/configurations.api'
 import { useAppStore } from './stores/app.store'
+import { DEMO_MODE } from './config/demo'
+import { useDemoStore } from './demo/demoSession'
+import { supabase } from './lib/supabase'
 import Cube from './assets/cube.svg'
 import Images from './assets/images.svg'
 // import colorVariants from '../src/constants/colorVariants'
@@ -13,7 +16,8 @@ import Images from './assets/images.svg'
 
 export default function App() {
   const { authStatus } = useAuthStore()
-  const { initialize, initialized, imageAssetMetadata } = useAppStore()
+  const { initialize, initialized } = useAppStore()
+  const { demoActive, disableDemo } = useDemoStore()
   // const [productId, setProductId] = useState(PRODUCTS[0].id)
   // const [variantIndex, setVariantIndex] = useState(0)
   const [kind, setKind] = useState<'model' | 'image'>('model')
@@ -21,6 +25,10 @@ export default function App() {
   const [pinged, setPinged] = useState<boolean>(false)
   // const [color, setColor] = useState<{color:ColorOption}>({color:{body:{name:"",code:""},handle:{name:"",code:""},entry:{name:"",code:""}}})
   const [ rotate, setRotate ] =useState<boolean>(false)
+
+  async function handleLogout() {
+    await supabase?.auth.signOut()
+  }
 
   // const product = PRODUCTS.find((p) => p.id === productId) ?? PRODUCTS[0]
   // const variant = product.variants[Math.min(variantIndex, product.variants.length - 1)]
@@ -45,10 +53,10 @@ export default function App() {
   }, [authStatus.status])
 
   useEffect(() => {
-    if(!initialized && authStatus.user){
+    if(!initialized && (demoActive || authStatus.user)){
       initialize()
     }
-  },[authStatus.user])
+  },[authStatus.user, demoActive, initialized, initialize])
 
 
   // useEffect(() => {
@@ -62,7 +70,7 @@ export default function App() {
   // },[])
   
 
-  if (authStatus.status === 'unauthenticated') {
+  if (!demoActive && authStatus.status === 'unauthenticated') {
     return <Login />
   }
 
@@ -77,10 +85,36 @@ export default function App() {
             <div className="h-4 w-4 rounded bg-[rgb(251,44,54)]" />
           </div>
           <div>
-            <p className="font-mono text-[24px] tracking-[0.08em] text-zinc-100">SA_CONFIG</p>
+            <p className="font-mono text-[24px] tracking-[0.08em] text-zinc-100">SAFE_CONFIG</p>
             <h1 className="text-sm font-black tracking-tight  text-zinc-500">Design Your Safe</h1>
           </div>
         </div>
+        {demoActive && (
+          DEMO_MODE ? (
+            <span className="flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-400">
+              <span className="h-2 w-2 rounded-full bg-[rgb(251,44,54)]" />
+              Demo mode
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={disableDemo}
+              className="flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-400 transition hover:border-zinc-500 hover:text-zinc-200"
+            >
+              <span className="h-2 w-2 rounded-full bg-[rgb(251,44,54)]" />
+              Exit demo
+            </button>
+          )
+        )}
+        {!demoActive && authStatus.status === 'authenticated' && (
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-400 transition hover:border-zinc-500 hover:text-zinc-200"
+          >
+            Log out
+          </button>
+        )}
         {/* <span className="hidden text-xs text-zinc-500 sm:block">Unsaved configuration</span> */}
       </header>
 

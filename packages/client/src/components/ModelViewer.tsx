@@ -186,7 +186,7 @@ const Safe = ({
 }
 
 export function ModelViewer({ rotate,options }: ModelViewerProps) {
-  const { activeSelection } = useAppStore()
+  const { activeSelection, assetMetadata } = useAppStore()
   const [bodyURL, setBodyURL] = useState<InMemoryAsset['url'] | null>(null)
   const [entryURL, setEntryURL] = useState<InMemoryAsset['url'] | null>(null)
   const [handleURL, setHandleURL] = useState<InMemoryAsset['url'] | null>(null)
@@ -225,7 +225,7 @@ export function ModelViewer({ rotate,options }: ModelViewerProps) {
 
     load()
 
-  }, [activeSelection])
+  }, [activeSelection, assetMetadata])
 
   return (
     <>

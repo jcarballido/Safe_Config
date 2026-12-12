@@ -37,10 +37,38 @@ function PreviewError({ message }: { message: string }) {
 }
 
 import { getToken } from '../api/authAdapter'
+import { useDemoStore } from '../demo/demoSession'
 
-function ProductImage({ imageUrl, setKind}: any) {
+function Shimmer() {
+  return (
+    <div className='w-full h-full flex justify-center items-center bg-transparent p-10'>
+      <div className='w-full h-full rounded-xl relative overflow-hidden border border-zinc-800'>
+        <div className='absolute w-[75%] h-[200%] right-full bg-linear-[100deg] from-[#171717] from-20% via-[#1C1C1C] via-50% to-[#171717] to-80% animate-[slide_5s_linear_infinite]'></div>
+        {/* Loading image... */}
+      </div>
+    </div>
+  )
+}
+
+function NoImage({ setKind }: { setKind: (kind: 'model' | 'image') => void }) {
+  return (
+    <div className='flex flex-col gap-10 items-center '>
+      <img src={Safe} className='grow max-h-80' alt='' />
+      <span className='text-xl text-zinc-600'>
+        No renders for this combination of options yet
+      </span>
+      <button className='border border-zinc-500 max-w-fit p-4 rounded-lg font-bold hover:bg-zinc-700' onClick={() => { setKind('model') }}>
+        Switch to 3D view
+      </button>
+    </div>
+  )
+}
+
+function ProductImage({ imageUrl, setKind, compact = false }: { imageUrl: string | null | undefined, setKind: (kind: 'model' | 'image') => void, compact?: boolean }) {
+  const demoActive = useDemoStore((state) => state.demoActive)
   const [src, setSrc] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<boolean>(false)
+  const [failed, setFailed] = useState<boolean>(false)
 
   // console.log("IMAGE URL PASSED IN: ")
   // console.log(imageUrl)
@@ -50,6 +78,18 @@ function ProductImage({ imageUrl, setKind}: any) {
 
     let objectUrl: string | null = null;
     let cancelled = false;
+
+    setSrc(null)
+    setLoaded(false)
+    setFailed(false)
+
+    if (!imageUrl) return
+
+    if (demoActive) {
+      // Demo images are bundled by Vite and can be used directly.
+      setSrc(imageUrl)
+      return
+    }
 
     async function loadImage() {
       try {
@@ -78,11 +118,11 @@ function ProductImage({ imageUrl, setKind}: any) {
       } catch (error) {
         if (!controller.signal.aborted) {
           console.error("Image loading failed:", error);
+          setFailed(true)
         }
       }
     }
 
-    setSrc(null)
     loadImage();
 
     return () => {
@@ -94,42 +134,29 @@ function ProductImage({ imageUrl, setKind}: any) {
         URL.revokeObjectURL(objectUrl);
       }
     };
-  }, [imageUrl]);
+  }, [imageUrl, demoActive]);
 
-  if (!src) return (
-      <div className='w-full h-full flex justify-center items-center  bg-transparent p-10'>
-        <div className='w-full h-full rounded-xl relative overflow-hidden border border-zinc-800'>
-          <div className='absolute w-[75%] h-[200%] right-full bg-linear-[100deg] from-[#171717] from-20% via-[#1C1C1C] via-50% to-[#171717] to-80% animate-[slide_5s_linear_infinite]'></div>
-          {/* Loading image... */}
-        </div>
-      </div>
-    )
-
-  if(!imageUrl) {
-    console.log("NO IMAGE URL") 
-    return (
-    <div className='flex flex-col gap-10 items-center '>
-      <img src={Safe} className='grow h-[600px]' />
-      <span className='text-xl text-zinc-600'>
-        No renders for this combination of options yet
-      </span>
-      <button className='border border-zinc-500 max-w-fit p-4 rounded-lg font-bold hover:bg-zinc-700' onClick={()=>{setKind('model')}}>
-        Switch to 3D view
-      </button>
-    </div>)
+  if (!imageUrl || failed) {
+    return compact ? null : <NoImage setKind={setKind} />
   }
-  // console.log("SRC: ", src)
+
   return (
     <div className=" max-h-full min-h-0 grow relative aspect-square overflow-hidden rounded-lg bg-neutral-900">
+      {(!src || !loaded) && (
+        <div className="absolute inset-0 z-10">
+          <Shimmer />
+        </div>
+      )}
       {src && (<img   
         src={src}
         alt=''
-        onLoad={(e) => {
+        onLoad={() => {
           // console.log('On Load: ',e.currentTarget.src)
           // console.log("SRC LOADED")
           setLoaded(true)
         }
         }
+        onError={() => setFailed(true)}
         className={`h-full w-full object-contain transition-opacity duration-200 ease-in ${
           loaded ? "blur-0 opacity-100" : "blur-sm opacity-0"
         }`}
@@ -140,10 +167,20 @@ function ProductImage({ imageUrl, setKind}: any) {
   )
 }
 
+function isWebGLAvailable() {
+  try {
+    const canvas = document.createElement('canvas')
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'))
+  } catch {
+    return false
+  }
+}
+
 export function ProductViewer({ kind, setKind }: ProductViewerProps) {
   // const { configurations } = useAppStore()
-  const [imageError, setImageError] = useState(false)
-  const [ open, setOpen ] = useState<boolean>(false)
+  const [imageError] = useState(false)
+  const [open, setOpen] = useState<boolean>(false)
+  const [webglAvailable] = useState(isWebGLAvailable)
   const { activeConfiguration, imageAssetMetadata, activeImageIds, setActiveImageIds  } = useAppStore()
   const images = useImages()
   const [activeImage, setActiveImage] = useState<string|null>(null)
@@ -165,11 +202,11 @@ export function ProductViewer({ kind, setKind }: ProductViewerProps) {
     //     if(config.modelNumber == )
     //   }
     // }
-    if(activeConfiguration?.id){
-      const hashes = imageAssetMetadata?.get(activeConfiguration?.id) || []
-      setActiveImageIds(hashes)
-    }
-  },[activeConfiguration])
+    const hashes = activeConfiguration?.id
+      ? imageAssetMetadata?.get(activeConfiguration.id) || []
+      : []
+    setActiveImageIds(hashes)
+  },[activeConfiguration, imageAssetMetadata])
 
   useEffect(() => {
     // console.log("IMAGE URLS:")
@@ -254,17 +291,23 @@ export function ProductViewer({ kind, setKind }: ProductViewerProps) {
           Orbit to inspect · Scroll to zoom
         </div>
         {/* 3D Canvas */}
-        <ErrorBoundary fallback={<PreviewError message="Failed to load 3D model" />}>
-          <Canvas  camera={{ position: [4.4, 3.1, 5.4], fov: 38 }} dpr={[1, 2]} shadows>
-            <ambientLight intensity={0.8} />
-            <directionalLight position={[4, 6, 4]} intensity={3} castShadow />
-            <directionalLight position={[-8, -1, 5]} intensity={2} color="#FFFFFF" />
-            <Suspense fallback={null}>
-              <ModelViewer rotate={open}  />
-            </Suspense>
-            <OrbitControls enablePan={false} minDistance={1} maxDistance={4} minPolarAngle={0.65} maxPolarAngle={1.5} />
-          </Canvas>
-        </ErrorBoundary>
+        {webglAvailable ? (
+          <ErrorBoundary fallback={<PreviewError message="Failed to load 3D model" />}>
+            <Canvas  camera={{ position: [4.4, 3.1, 5.4], fov: 38 }} dpr={[1, 2]} shadows>
+              <ambientLight intensity={0.8} />
+              <directionalLight position={[4, 6, 4]} intensity={3} castShadow />
+              <directionalLight position={[-8, -1, 5]} intensity={2} color="#FFFFFF" />
+              <Suspense fallback={null}>
+                <ModelViewer rotate={open}  />
+              </Suspense>
+              <OrbitControls enablePan={false} minDistance={1} maxDistance={4} minPolarAngle={0.65} maxPolarAngle={1.5} />
+            </Canvas>
+          </ErrorBoundary>
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <PreviewError message="3D preview isn't available in this browser (WebGL is disabled)." />
+          </div>
+        )}
       </div>
     )
   }
@@ -284,8 +327,8 @@ export function ProductViewer({ kind, setKind }: ProductViewerProps) {
               images  
               ? images.map(imageKey => {
                 return(
-                  <div className={`max-h-full flex items-center justify-center w-40 border  bg-black/20 rounded-2xl p-4  hover:opacity-100 ${activeImage === imageKey ? 'opacity-100 border-white':'opacity-50'}`} onClick={activeImage === imageKey ? ()=>null:() => setActiveImage(imageKey)}>
-                    <ProductImage imageUrl={imageKey} setKind={setKind}/>
+                  <div key={imageKey} className={`max-h-full flex items-center justify-center w-40 border  bg-black/20 rounded-2xl p-4  hover:opacity-100 ${activeImage === imageKey ? 'opacity-100 border-white':'opacity-50'}`} onClick={activeImage === imageKey ? ()=>null:() => setActiveImage(imageKey)}>
+                    <ProductImage imageUrl={imageKey} setKind={setKind} compact/>
                   </div>
                 )
               })

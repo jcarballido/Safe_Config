@@ -1,12 +1,14 @@
 import { useAppStore } from "../stores/app.store"
+import { useDemoStore } from "../demo/demoSession"
 
 const useImages = (): string[] => {
-  const { activeImageIds, imageAssetMetadata, activeConfiguration } = useAppStore()
+  const { activeImageIds, activeConfiguration } = useAppStore()
+  const demoActive = useDemoStore((state) => state.demoActive)
   if(!activeImageIds || !activeConfiguration) return []
 
   const imageSrc = activeImageIds.map(id => {
     const { storageKey } = id
-    return `assets/${storageKey}`
+    return demoActive ? storageKey : `assets/${storageKey}`
   })
 
   return imageSrc

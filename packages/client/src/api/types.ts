@@ -42,7 +42,7 @@ export const ImageAssetMetadataSchema = z.object({
   hash: z.string(),
   storageKey: z.string(),
   mime: z.string(),
-  format: z.literal('heif'),
+  format: z.enum(['heif', 'png']),
   size: z.int(),
   height: z.int(),
   width: z.int(),

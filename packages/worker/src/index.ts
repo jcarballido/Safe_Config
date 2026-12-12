@@ -1,9 +1,9 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
-const url = new URL('https://htfjioinsapkjfcoznvm.supabase.co/auth/v1/.well-known/jwks.json')
+const url = new URL('https://pysrykxhakjlaiypdnbq.supabase.co/auth/v1/.well-known/jwks.json')
 const JWKS = createRemoteJWKSet(url)
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "http://localhost:5173",
+  "Access-Control-Allow-Origin": "http://localhost:5174",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
   "Access-Control-Allow-Headers": "Authorization, Content-Type",
 };
@@ -38,7 +38,7 @@ export default {
    // Validate auth token
    try {
     const {payload} = await jwtVerify(token, JWKS, {
-      issuer: "https://htfjioinsapkjfcoznvm.supabase.co/auth/v1",
+      issuer: "https://pysrykxhakjlaiypdnbq.supabase.co/auth/v1",
       audience: 'authenticated',
     })
     // console.log("Payload:")
