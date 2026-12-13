@@ -23,14 +23,13 @@ const fastify: FastifyInstance = Fastify({
 // fastify.register(dbPlugins)
 // fastify.register(queriesPlugins)
 await fastify.register(cors, {
-  origin: (origin, callback) => {
-    // Same-origin/non-browser requests have no Origin header.
-    if (!origin) return callback(null, true);
-    callback(null, process.env.corsOrigins!.includes(origin));
-  },
-  credentials: true,
-  methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-});
+  origin: [
+    'http://localhost:5174',
+    'https://sa-config.onrender.com',
+  ],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+})
 fastify.register(servicesPlugins)
 fastify.register(controllersPlugins)
 
