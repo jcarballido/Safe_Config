@@ -11,6 +11,7 @@ export default {
       ]
 
       const origin = request.headers.get("Origin")
+      console.log("ORIGIN:", origin)
 
       const corsHeaders = {
         "Access-Control-Allow-Origin": allowedOrigins.includes(origin ?? "")
@@ -31,6 +32,7 @@ export default {
    if(!authHeader){
     console.log("Missing AUTHORIZATION header")
     return new Response("Unauthorized",{
+      ...corsHeaders,
       status:401
     })
    }
@@ -39,6 +41,7 @@ export default {
     return new Response("Unauthorized",{
       status:401,
       headers:{
+        ...corsHeaders,
         "Content-Type":"application/json",
         "WWW-Authenticate":"Bearer"
       }
@@ -56,6 +59,7 @@ export default {
     console.log("Error verifying token:")
     console.log(error)
     return new Response("Unauthorized",{
+      ...corsHeaders,
       status:401
     })
    }
@@ -69,12 +73,14 @@ export default {
     const asset = await env.ASSETS.get(storageKey)
     if(!asset){
       return new Response("Not Found",{
+        ...corsHeaders,
         status:404
       })
     }
     if(storageKey.startsWith('renderings')){
       return new Response(asset.body,{
         headers:{
+          ...corsHeaders,
           "Content-Type":"image/avif",
           "Cache-Control":"private, max-age=60, immutable"
         }
@@ -82,6 +88,7 @@ export default {
     }
     return new Response(asset.body,{
       headers:{
+        ...corsHeaders,
         "Content-Type":"model/gltf-binary",
         "Cache-Control":"private, max-age=60, immutable"
       }
