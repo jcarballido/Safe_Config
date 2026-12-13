@@ -1,7 +1,7 @@
 // import { useAuthStore } from "../stores/auth.store";
 import { getToken } from "./authAdapter";
 import http from "./client";
-import { type AssetMetadata, AssetMetadataArraySchema, type ImageAssetMetadata, ImageAssetMetadataArraySchema, ImageAssetMetadataSchema } from "./types";
+import { type AssetMetadata, AssetMetadataArraySchema, type ImageAssetMetadata, ImageAssetMetadataArraySchema } from "./types";
 
 type AssetMetadataMap = Map<AssetMetadata['id'],AssetMetadata>
 type ImageAssetMetadataMap = Map<ImageAssetMetadata['configurationId'],ImageAssetMetadata[]>

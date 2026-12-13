@@ -1,9 +1,7 @@
-import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useState } from 'react'
 import colors from '../../constants/colorVariants'
-import Chevron from '../../assets/chevron-down.svg'
 import { useAppStore } from '../../stores/app.store'
-import type { ColorDefinition, ColorOption, Component } from '../../components/types'
+import type { ColorDefinition } from '../../components/types'
 
 type ColorSwatch = {
   isOpen: Record<string, boolean>,

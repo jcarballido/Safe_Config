@@ -2,23 +2,28 @@ import { getToken } from "../api/authAdapter"
 import type { Configuration } from "../api/types"
 import { useAppStore } from "../stores/app.store"
 
-export async function getImages (assetId: Configuration["id"]){
-  // Get image hashes from DB
+export async function getImages (configurationId: Configuration["id"]): Promise<Blob[]> {
   try {
     const token = getToken()
     if(!token) throw new Error("Missing access token")
-    const activeConfiguration = useAppStore.getState().activeConfiguration
-    if(!activeConfiguration) throw new Error("Active Configuration Not Found")
-    const response= await fetch(`assets/${storageKey}`, {
-    headers: {
-      Authorization: `Bearer ${token}`
-    }})
-    const blob = await response.blob()
-    return images    
+
+    // Get image hashes from DB
+    const imageAssetMetadata = useAppStore.getState().imageAssetMetadata
+    if(!imageAssetMetadata) throw new Error("Image Asset Metadata Not Found")
+    const images = imageAssetMetadata.get(configurationId) ?? []
+
+    // Get images from R2 bucket, return data
+    return await Promise.all(images.map(async (image) => {
+      const response = await fetch(`assets/${image.storageKey}`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+      if(!response.ok) throw new Error("Failed to load image")
+      return response.blob()
+    }))
   } catch (error) {
-    console.log("ERROR in getAsset")
+    console.log("ERROR in getImages")
     throw error
   }
-
-  // Get images from R2 bucket, return data
 }
