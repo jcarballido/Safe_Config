@@ -1,7 +1,7 @@
 import http from "./client"
 
 export async function sendMagicLink(email: string): Promise<void> {
-  const response = await http.post('api/login/requestAccess',JSON.stringify({email: email})) 
+  const response = await http.post(`${import.meta.env.SERVER}/login/requestAccess`,JSON.stringify({email: email})) 
   console.log("RESPONSE: ")
   console.log(response)
   // const response = await fetch('api/login/requestAccess',{
