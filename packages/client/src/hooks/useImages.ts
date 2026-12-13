@@ -20,7 +20,7 @@ const useImages = (): string[] => {
         })
       : activeImageIds
 
-    return images.map((image) => (demoActive ? image.storageKey : `assets/${image.storageKey}`))
+    return images.map((image) => (demoActive ? image.storageKey : `${import.meta.env.VITE_ASSETS_URL}/${image.storageKey}`))
   }, [activeImageIds, activeConfiguration, activeColorSelection, demoActive])
 }
 

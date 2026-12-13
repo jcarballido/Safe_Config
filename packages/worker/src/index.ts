@@ -2,14 +2,23 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 
 const url = new URL('https://pysrykxhakjlaiypdnbq.supabase.co/auth/v1/.well-known/jwks.json')
 const JWKS = createRemoteJWKSet(url)
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "http://localhost:5174",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Access-Control-Allow-Headers": "Authorization, Content-Type",
-};
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+      const allowedOrigins = [
+        "https://sa-config.onrender.com",
+        "http://localhost:5174"
+      ]
+
+      const origin = request.headers.get("Origin")
+
+      const corsHeaders = {
+        "Access-Control-Allow-Origin": allowedOrigins.includes(origin ?? "")
+          ? origin!
+          : "",
+        "Access-Control-Allow-Methods": "GET, OPTIONS",
+        "Access-Control-Allow-Headers": "Authorization, Content-Type",
+      };
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,

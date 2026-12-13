@@ -14,7 +14,7 @@ export async function getImages (configurationId: Configuration["id"]): Promise<
 
     // Get images from R2 bucket, return data
     return await Promise.all(images.map(async (image) => {
-      const response = await fetch(`assets/${image.storageKey}`, {
+      const response = await fetch(`${import.meta.env.VITE_ASSETS_URL}/${image.storageKey}`, {
         headers: {
           Authorization: `Bearer ${token}`
         }

@@ -35,7 +35,7 @@ export async function getAsset (assetId: AssetMetadata["id"]): Promise<InMemoryA
     if(!token) throw new Error("Missing access token")
     const storageKey = metadata.storageKey.replace("products/","")
     if(!storageKey) throw new Error("This asset does not exist.")
-    const response= await fetch(`assets/${storageKey}`, {
+    const response= await fetch(`${import.meta.env.VITE_ASSETS_URL}/${storageKey}`, {
     headers: {
       Authorization: `Bearer ${token}`
     }})
