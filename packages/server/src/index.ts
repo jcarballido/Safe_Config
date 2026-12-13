@@ -8,6 +8,7 @@ import { registerRoutes } from './routes.js'
 // import queriesPlugins from './plugins/queries.plugins.js'
 import servicesPlugins from './plugins/services.plugins.js'
 import controllersPlugins from './plugins/controllers.plugins.js'
+import cors from "@fastify/cors";
 
 // export const storageDir =
 //   process.env.STORAGE_DIR === undefined
@@ -21,6 +22,15 @@ const fastify: FastifyInstance = Fastify({
 // fastify.register(configPlugins)
 // fastify.register(dbPlugins)
 // fastify.register(queriesPlugins)
+await fastify.register(cors, {
+  origin: (origin, callback) => {
+    // Same-origin/non-browser requests have no Origin header.
+    if (!origin) return callback(null, true);
+    callback(null, process.env.corsOrigins!.includes(origin));
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+});
 fastify.register(servicesPlugins)
 fastify.register(controllersPlugins)
 
