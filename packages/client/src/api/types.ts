@@ -47,7 +47,14 @@ export const ImageAssetMetadataSchema = z.object({
   height: z.int(),
   width: z.int(),
   hasAlpha: z.boolean(),
-  configurationId: z.uuid() 
+  configurationId: z.uuid(),
+  finishes: z
+    .object({
+      body: z.string(),
+      entry: z.string(),
+      handle: z.string(),
+    })
+    .optional(),
 })
 
 export const ImageAssetMetadataArraySchema = z.array(ImageAssetMetadataSchema)

@@ -168,8 +168,43 @@ type DemoImage = {
   height: number
 }
 
+// ---------------------------------------------------------------------------
+// Render finish assignment
+// ---------------------------------------------------------------------------
+// A render only appears when the active Body, Entry, and Handle finishes all
+// match the finish combination shown in that render set.
+//
+// Finish names come from `src/constants/colorVariants.ts`:
+//   body:   'Sage Whisper' | 'Buttercream' | 'Terracotta Kiss' | 'Midnight Moss'
+//   entry:  'Tomato Pop' | 'Apricot Glow' | 'Berry Jam'
+//   handle: 'Sea Glass' | 'Deep Tide'
+
+type DemoFinishes = NonNullable<ImageAssetMetadata['finishes']>
+
+const creamFinishes: DemoFinishes = {
+  body: 'Buttercream',
+  entry: 'Berry Jam',
+  handle: 'Deep Tide',
+}
+
+const orangeFinishes: DemoFinishes = {
+  body: 'Terracotta Kiss',
+  entry: 'Apricot Glow',
+  handle: 'Sea Glass',
+}
+
+const greenFinishes: DemoFinishes = {
+  body: 'Sage Whisper',
+  entry: 'Tomato Pop',
+  handle: 'Sea Glass',
+}
+
 let imageId = 0
-const image = (configurationId: string, asset: DemoImage): ImageAssetMetadata => {
+const image = (
+  configurationId: string,
+  asset: DemoImage,
+  finishes: DemoFinishes,
+): ImageAssetMetadata => {
   imageId += 1
   return {
     id: `e0000000-0000-4000-8000-${String(imageId).padStart(12, '0')}`,
@@ -182,13 +217,16 @@ const image = (configurationId: string, asset: DemoImage): ImageAssetMetadata =>
     width: asset.width,
     hasAlpha: true,
     configurationId,
+    finishes,
   }
 }
 
 const images = (
   configurationId: string,
   assets: DemoImage[],
-): ImageAssetMetadata[] => assets.map((asset) => image(configurationId, asset))
+  finishes: DemoFinishes,
+): ImageAssetMetadata[] =>
+  assets.map((asset) => image(configurationId, asset, finishes))
 
 const creamImages: DemoImage[] = [
   { src: cream1, width: 966, height: 936 },
@@ -207,14 +245,11 @@ const greenImages: DemoImage[] = [
   { src: green2, width: 882, height: 902 },
 ]
 
-// Renders are grouped by the part combination they show. The keypad + knob
-// combinations have no renders yet, so those configurations fall back to the
+// Each render set is only valid for its exact part + finish combination.
+// Configurations and finishes without an assigned render set show the
 // "no renders" state.
 export const demoImageAssetMetadata: ImageAssetMetadata[] = [
-  ...images(demoConfigurations[0].id, greenImages), // 24" / Keypad / Bar
-  ...images(demoConfigurations[2].id, creamImages), // 24" / Dial / Bar
-  ...images(demoConfigurations[3].id, orangeImages), // 24" / Dial / Knob
-  ...images(demoConfigurations[4].id, greenImages), // 30" / Keypad / Bar
-  ...images(demoConfigurations[6].id, creamImages), // 30" / Dial / Bar
-  ...images(demoConfigurations[7].id, orangeImages), // 30" / Dial / Knob
+  ...images(demoConfigurations[2].id, creamImages, creamFinishes), // 24" / Dial / Bar
+  ...images(demoConfigurations[4].id, greenImages, greenFinishes), // 30" / Keypad / Bar
+  ...images(demoConfigurations[7].id, orangeImages, orangeFinishes), // 30" / Dial / Knob
 ]

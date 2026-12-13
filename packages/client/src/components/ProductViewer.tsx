@@ -181,7 +181,7 @@ export function ProductViewer({ kind, setKind }: ProductViewerProps) {
   const [imageError] = useState(false)
   const [open, setOpen] = useState<boolean>(false)
   const [webglAvailable] = useState(isWebGLAvailable)
-  const { activeConfiguration, imageAssetMetadata, activeImageIds, setActiveImageIds  } = useAppStore()
+  const { activeConfiguration, imageAssetMetadata, setActiveImageIds  } = useAppStore()
   const images = useImages()
   const [activeImage, setActiveImage] = useState<string|null>(null)
   // const {images: array of img src files} = useImages()
@@ -212,7 +212,7 @@ export function ProductViewer({ kind, setKind }: ProductViewerProps) {
     // console.log("IMAGE URLS:")
     // console.log(images)
       setActiveImage(images[0])
-  },[activeImageIds])
+  },[images])
 
   // if (!activeUrl) {
   //   console.log("NO ACTIVE URL")

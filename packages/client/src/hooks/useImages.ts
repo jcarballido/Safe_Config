@@ -1,18 +1,27 @@
+import { useMemo } from "react"
 import { useAppStore } from "../stores/app.store"
 import { useDemoStore } from "../demo/demoSession"
 
 const useImages = (): string[] => {
-  const { activeImageIds, activeConfiguration } = useAppStore()
+  const { activeImageIds, activeConfiguration, activeColorSelection } = useAppStore()
   const demoActive = useDemoStore((state) => state.demoActive)
-  if(!activeImageIds || !activeConfiguration) return []
 
-  const imageSrc = activeImageIds.map(id => {
-    const { storageKey } = id
-    return demoActive ? storageKey : `assets/${storageKey}`
-  })
+  return useMemo(() => {
+    if (!activeImageIds || !activeConfiguration) return []
 
-  return imageSrc
-  
+    const images = activeColorSelection
+      ? activeImageIds.filter((image) => {
+          if (!image.finishes) return true
+          return (
+            image.finishes.body === activeColorSelection.body.name &&
+            image.finishes.entry === activeColorSelection.entry.name &&
+            image.finishes.handle === activeColorSelection.handle.name
+          )
+        })
+      : activeImageIds
+
+    return images.map((image) => (demoActive ? image.storageKey : `assets/${image.storageKey}`))
+  }, [activeImageIds, activeConfiguration, activeColorSelection, demoActive])
 }
 
 export default useImages
