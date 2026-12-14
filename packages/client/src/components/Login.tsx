@@ -48,7 +48,7 @@ export function Login() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-zinc-950 p-6 text-zinc-100">
-      <h1 className="text-xl font-semibold">Asset Studio</h1>
+      <h1 className="text-xl font-semibold">Safe_Config</h1>
 
       <div className="flex w-full max-w-sm flex-col gap-4 rounded-xl border border-zinc-800 bg-zinc-900 p-6">
         <h2 className="text-sm font-medium text-zinc-300">Sign in</h2>
