@@ -5,8 +5,115 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SAFE_CONFIG</title>
+    <style>
+      html, body { margin: 0; background: #0b0b0d; }
+      #desktop-only { display: none; }
+      @media (max-width: 1023px) {
+        #root { display: none !important; }
+        #desktop-only {
+          display: flex;
+          position: fixed;
+          inset: 0;
+          z-index: 2147483647;
+          align-items: center;
+          justify-content: center;
+          box-sizing: border-box;
+          padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+          background: #0b0b0d;
+          color: #f4f4f5;
+          font-family: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+          text-align: center;
+        }
+        #desktop-only .panel {
+          width: 100%;
+          max-width: 340px;
+          padding: 32px 24px;
+          border: 1px solid #27272a;
+          border-radius: 16px;
+          background: #111113;
+        }
+        #desktop-only .brand {
+          display: inline-flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 24px;
+          text-align: left;
+        }
+        #desktop-only .icon {
+          display: flex;
+          flex-shrink: 0;
+          width: 32px;
+          height: 32px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 8px;
+          background: #27272a;
+        }
+        #desktop-only .icon::before {
+          content: "";
+          width: 16px;
+          height: 16px;
+          border-radius: 4px;
+          background: rgb(251, 44, 54);
+        }
+        #desktop-only .name {
+          font-family: ui-monospace, "Space Grotesk", monospace;
+          font-size: 20px;
+          line-height: 1.1;
+          letter-spacing: 0.08em;
+          color: #f4f4f5;
+        }
+        #desktop-only .tagline {
+          margin-top: 2px;
+          font-size: 12px;
+          font-weight: 800;
+          letter-spacing: -0.01em;
+          color: #71717a;
+        }
+        #desktop-only .message {
+          margin: 0 0 20px;
+          font-size: 16px;
+          font-weight: 600;
+          line-height: 1.5;
+          color: #f4f4f5;
+        }
+        #desktop-only .hint {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          margin: 0;
+          padding: 6px 12px;
+          border: 1px solid #3f3f46;
+          border-radius: 9999px;
+          background: #18181b;
+          font-size: 12px;
+          font-weight: 500;
+          color: #a1a1aa;
+        }
+        #desktop-only .hint::before {
+          content: "";
+          width: 8px;
+          height: 8px;
+          border-radius: 9999px;
+          background: rgb(251, 44, 54);
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="desktop-only" role="status" aria-live="polite">
+      <div class="panel">
+        <div class="brand">
+          <span class="icon" aria-hidden="true"></span>
+          <div>
+            <div class="name">SAFE_CONFIG</div>
+            <div class="tagline">Design Your Safe</div>
+          </div>
+        </div>
+        <p class="message">This site is viewable on desktop only.</p>
+        <p class="hint">Open on a larger screen</p>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
